@@ -22,7 +22,7 @@ extern "C" {
  *        -> DECODE_GHOST（后台线程提取内嵌预览/降采样主图，生成 640x480 ARGB 鬼影）
  *        -> ARMED_2（取景叠加半透明鬼影，等待第 2 张）
  *        -> [第 2 张落盘]
- *        -> BLENDING（后台线程解码/混合/EXIF 改写/编码写入 A:/ZVP/DOUBLE/）
+ *        -> BLENDING（后台线程解码/混合/EXIF 改写/编码写入 DCIM/100MSDCF/，机内相册可直接回放）
  *        -> ARMED_1（清空鬼影，保持武装态可继续下一组）
  *
  * 武装开关绝不跨开机持久化；仅持久化 blend/alpha/quality 配置。
@@ -37,10 +37,10 @@ extern "C" {
 #define ZVP_DEXP_CAPTURE_TIMEOUT_MS     3000u
 #define ZVP_DEXP_TOAST_MS               3500u
 
-#define ZVP_DEXP_DIR_ROOT_A             "A:/ZVP"
-#define ZVP_DEXP_DIR_A                  "A:/ZVP/DOUBLE"
-#define ZVP_DEXP_DIR_ROOT_B             "B:/ZVP"
-#define ZVP_DEXP_DIR_B                  "B:/ZVP/DOUBLE"
+#define ZVP_DEXP_DIR_ROOT_A             "A:/DCIM"
+#define ZVP_DEXP_DIR_A                  "A:/DCIM/100MSDCF"
+#define ZVP_DEXP_DIR_ROOT_B             "B:/DCIM"
+#define ZVP_DEXP_DIR_B                  "B:/DCIM/100MSDCF"
 #define ZVP_DEXP_SOFTWARE_TAG           "ZVE10-Plugin DoubleExp"
 #define ZVP_DEXP_PATH_MAX               256u
 #define ZVP_DEXP_NAME_MAX               96u
