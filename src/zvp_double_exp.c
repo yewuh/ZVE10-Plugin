@@ -2047,7 +2047,10 @@ static void dexp_make_output_name(const char *p1, const char *p2, char *out, siz
 {
     int n1 = dexp_extract_dsc_number(p1);
     int n2 = dexp_extract_dsc_number(p2);
-    snprintf(out, cap, "DE_%04d_%04d.JPG", n1, n2);
+    (void)n2;
+    if (n1 < 0) n1 = 0;
+    /* DCF 命名 DSC#####.JPG；90000 段避免与原片编号冲突，保证机内相册可直接回放 */
+    snprintf(out, cap, "DSC%05u.JPG", 90000u + (unsigned)(n1 % 1000u));
 }
 
 /* 严格 DOS 8.3 文件名（供 FAT32 盘符回退，满足 Sony libInfraFsys 8.3 路径校验） */
@@ -2056,10 +2059,10 @@ static void dexp_make_output_name_83(const char *p1, const char *p2, int suffix,
 {
     int n1 = dexp_extract_dsc_number(p1);
     int n2 = dexp_extract_dsc_number(p2);
+    (void)n2;
     if (n1 < 0) n1 = 0;
-    if (n2 < 0) n2 = 0;
     if (suffix <= 0) {
-        snprintf(out, cap, "DE%04d%02d.JPG", n1 % 10000, n2 % 100);
+        snprintf(out, cap, "DSC%05u.JPG", 90000u + (unsigned)(n1 % 1000u));
     } else {
         snprintf(out, cap, "D%04d_%02d.JPG", n1 % 10000, suffix % 100);
     }
@@ -2144,7 +2147,7 @@ static int dexp_write_output(zvp_dexp_ctx_t *ctx, const char *p1, const char *p2
                     ctx->ops.log_msg(logb);
                 }
                 if (!use_83 && rc == ZVP_FSYS_ERR_INVALID_PATH) {
-                    /* FAT32 盘符拒绝长名 DE_0468_0469.JPG (0x80000041)：在同目录切 8.3 短名重试 */
+                    /* FAT32 盘符拒绝非 8.3 长名（0x80000041）：在同目录切 8.3 短名重试 */
                     use_83 = true;
                     retry_83 = true;
                 }
