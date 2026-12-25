@@ -9550,16 +9550,16 @@ static void test_dexp_state_machine_and_fallback(void)
     assert(g_dx_detach_calls >= 1); /* LVGL 图像源先解绑再 free */
     assert(dx_wait_state(&ctx, ZVP_DEXP_ARMED_1, &now));
     assert(ctx.last_err == ZVP_DEXP_ERR_NONE);
-    assert(strcmp(ctx.last_output_name, "DE_0326_0327.JPG") == 0);
-    assert(strstr(ctx.last_output_path, "A:/ZVP/DOUBLE/DE_0326_0327.JPG") != NULL);
-    assert(strstr(g_dx_last_write_dir, "A:/ZVP/DOUBLE") != NULL);
+    assert(strcmp(ctx.last_output_name, "DSC90326.JPG") == 0);
+    assert(strstr(ctx.last_output_path, "A:/DCIM/100MSDCF/DSC90326.JPG") != NULL);
+    assert(strstr(g_dx_last_write_dir, "A:/DCIM/100MSDCF") != NULL);
     assert(ctx.last_blend_ms > 0u);
-    assert(strstr(ctx.toast_msg, "DE_0326_0327.JPG") != NULL);
+    assert(strstr(ctx.toast_msg, "DSC90326.JPG") != NULL);
     assert(ctx.ghost_buf == NULL && !ctx.ghost_ready);
     assert(zvp_dexp_is_active(&ctx)); /* 保持武装态 */
 
     /* 输出 JPEG 落盘、EXIF 与像素混合校验 */
-    dexp_test_file_t *outf = dx_mock_find("A:/ZVP/DOUBLE/DE_0326_0327.JPG");
+    dexp_test_file_t *outf = dx_mock_find("A:/DCIM/100MSDCF/DSC90326.JPG");
     assert(outf != NULL && outf->len > 300u);
     assert(outf->data[0] == 0xFFu && outf->data[1] == 0xD8u);
     assert(outf->data[outf->len - 2u] == 0xFFu && outf->data[outf->len - 1u] == 0xD9u);
@@ -9609,8 +9609,8 @@ static void test_dexp_state_machine_and_fallback(void)
     assert(zvp_dexp_tick(&ctx, now));
     assert(ctx.state == ZVP_DEXP_BLENDING);
     assert(dx_wait_state(&ctx, ZVP_DEXP_ARMED_1, &now));
-    assert(strcmp(ctx.last_output_name, "DE_0326_0327_1.JPG") == 0);
-    assert(dx_mock_find("A:/ZVP/DOUBLE/DE_0326_0327_1.JPG") != NULL);
+    assert(strcmp(ctx.last_output_name, "DSC90326_1.JPG") == 0);
+    assert(dx_mock_find("A:/DCIM/100MSDCF/DSC90326_1.JPG") != NULL);
 
     /* 重拍第 1 张：丢弃鬼影回 ARMED_1 */
     now += 50u;
@@ -9696,9 +9696,9 @@ static void test_dexp_state_machine_and_fallback(void)
     assert(dx_wait_state(&ctx, ZVP_DEXP_ARMED_1, &now));
     assert(ctx.last_err == ZVP_DEXP_ERR_NONE);
     assert(ctx.job_used_fallback);
-    assert(strcmp(ctx.last_output_name, "DE_0326_0327_2.JPG") == 0);
+    assert(strcmp(ctx.last_output_name, "DSC90326_2.JPG") == 0);
 
-    /* Issue #114: FAT32 严格 8.3 校验 + 原片在 B: 盘时优先写 B:/ZVP/DOUBLE 8.3 短名 */
+    /* Issue #114: FAT32 严格 8.3 校验 + 原片在 B: 盘时优先写 B:/DCIM/100MSDCF */
     {
         const char *bp1 = "B:\\DCIM\\10461218\\DSC00468.JPG";
         const char *bp2 = "B:\\DCIM\\10461218\\DSC00469.JPG";
@@ -9709,7 +9709,7 @@ static void test_dexp_state_machine_and_fallback(void)
         zvp_dexp_default_config(&std_cfg);
         zvp_dexp_set_config(&ctx, &std_cfg);
 
-        /* 第 1 组：DE_0468_0469.JPG 返回 0x80000041 -> 同盘符回退 DE046869.JPG */
+        /* 第 1 组：DSC90468.JPG 为合法 8.3 段，严格校验下直接落盘 */
         g_dx_seq = 20u;
         zvp_dexp_note_jpg_write(bp1, 6);
         now += 10u;
@@ -9726,11 +9726,11 @@ static void test_dexp_state_machine_and_fallback(void)
         assert(zvp_dexp_tick(&ctx, now));
         assert(dx_wait_state(&ctx, ZVP_DEXP_ARMED_1, &now));
         assert(ctx.last_err == ZVP_DEXP_ERR_NONE);
-        assert(strcmp(ctx.last_output_name, "DE046869.JPG") == 0);
-        assert(strcmp(ctx.last_output_path, "B:/ZVP/DOUBLE/DE046869.JPG") == 0);
-        assert(dx_mock_find("B:/ZVP/DOUBLE/DE046869.JPG") != NULL);
+        assert(strcmp(ctx.last_output_name, "DSC90468.JPG") == 0);
+        assert(strcmp(ctx.last_output_path, "B:/DCIM/100MSDCF/DSC90468.JPG") == 0);
+        assert(dx_mock_find("B:/DCIM/100MSDCF/DSC90468.JPG") != NULL);
 
-        /* 第 2 组同编号冲突：自动递增为 8.3 短名 D0468_01.JPG */
+        /* 第 2 组同编号冲突：长名被严格校验拒绝，回退 8.3 短名 D0468_01.JPG */
         g_dx_seq = 22u;
         zvp_dexp_note_jpg_write(bp1, 6);
         now += 10u;
@@ -9748,8 +9748,8 @@ static void test_dexp_state_machine_and_fallback(void)
         assert(dx_wait_state(&ctx, ZVP_DEXP_ARMED_1, &now));
         assert(ctx.last_err == ZVP_DEXP_ERR_NONE);
         assert(strcmp(ctx.last_output_name, "D0468_01.JPG") == 0);
-        assert(strcmp(ctx.last_output_path, "B:/ZVP/DOUBLE/D0468_01.JPG") == 0);
-        assert(dx_mock_find("B:/ZVP/DOUBLE/D0468_01.JPG") != NULL);
+        assert(strcmp(ctx.last_output_path, "B:/DCIM/100MSDCF/D0468_01.JPG") == 0);
+        assert(dx_mock_find("B:/DCIM/100MSDCF/D0468_01.JPG") != NULL);
         g_dx_fat32_strict = false;
     }
 
